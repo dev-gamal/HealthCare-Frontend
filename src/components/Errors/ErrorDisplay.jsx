@@ -22,7 +22,7 @@ const ErrorDispaly = ({ statusCode, message }) => {
       </div>
       <div className="error-contnet">
         {statusCode && (
-          <span className="error-status">HTTP error {statusCode}</span>
+          <span className="error-status">HTTP error {statusCode} </span>
         )}
         <span className="error-message">{message}</span>
       </div>
