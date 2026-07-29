@@ -137,3 +137,13 @@
     display: flex;
     justify-content: flex-end;
 }
+
+.search-container {
+  margin-top: 8px;
+  margin-bottom: 24px;
+}
+
+.empty-message-cell {
+  text-align: center;
+  padding: 20px;
+}
