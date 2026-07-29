@@ -4,6 +4,11 @@ import PatientForm from "./PatientForm";
 import ErrorDisplay from "../../components/Errors/ErrorDisplay";
 import "./patients.css";
 
+import TextField from "@mui/material/TextField";
+import InputAdornment from "@mui/material/InputAdornment";
+import SearchIcon from "@mui/icons-material/Search";
+import Typography from "@mui/material/Typography";
+
 export default function PatientList() {
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -11,6 +16,8 @@ export default function PatientList() {
 
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [patientToEdit, setPatientToEdit] = useState(null);
+
+  const [searchTerm, setSearchTerm] = useState("");
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
@@ -23,6 +30,12 @@ export default function PatientList() {
       setErrorData({ code: 503, message: "Cannot connect to the server." });
     }
   };
+
+  const filteredPatients = patients.filter((patient) => {
+    const fullName =
+      `${patient.lastName || ""} ${patient.firstName || ""}`.toLowerCase();
+    return fullName.includes(searchTerm.toLowerCase());
+  });
 
   useEffect(() => {
     const loadInitialPatients = async () => {
@@ -100,6 +113,23 @@ export default function PatientList() {
             </button>
           </div>
 
+          <div className="search-container">
+            <TextField
+              fullWidth
+              variant="outlined"
+              placeholder="Search patients by name..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon color="action" />
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </div>
+
           <table className="simple-table">
             <thead>
               <tr>
@@ -112,8 +142,8 @@ export default function PatientList() {
               </tr>
             </thead>
             <tbody>
-              {patients.length > 0 ? (
-                patients.map((patient) => (
+              {filteredPatients.length > 0 ? (
+                filteredPatients.map((patient) => (
                   <tr key={patient.id}>
                     <td>{patient.id}</td>
                     <td>{patient.lastName}</td>
@@ -138,8 +168,12 @@ export default function PatientList() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" style={{ textAlign: "center" }}>
-                    No patient found.
+                  <td colSpan="6" className="empty-message-cell">
+                    <Typography variant="body1" color="textSecondary">
+                      {searchTerm
+                        ? `No patients found for "${searchTerm}".`
+                        : "No patients available."}
+                    </Typography>
                   </td>
                 </tr>
               )}
