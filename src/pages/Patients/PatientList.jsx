@@ -13,6 +13,13 @@ import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+
 export default function PatientList() {
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,7 +29,10 @@ export default function PatientList() {
   const [patientToEdit, setPatientToEdit] = useState(null);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortOrder, setSortOrder] = useState(""); 
+  const [sortOrder, setSortOrder] = useState("");
+
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [patientToDelete, setPatientToDelete] = useState(null);
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
@@ -37,7 +47,8 @@ export default function PatientList() {
   };
 
   const filteredPatients = patients.filter((patient) => {
-    const fullName = `${patient.lastName || ""} ${patient.firstName || ""}`.toLowerCase();
+    const fullName =
+      `${patient.lastName || ""} ${patient.firstName || ""}`.toLowerCase();
     return fullName.includes(searchTerm.toLowerCase());
   });
 
@@ -76,15 +87,28 @@ export default function PatientList() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this patient?")) {
-      try {
-        await api.delete(`/patient/${id}`);
-        setPatients(patients.filter((p) => p.id !== id));
-        setErrorData({ code: null, message: "" });
-      } catch (error) {
-        handleApiError(error, "Error occurred while deleting the patient.");
-      }
+  const handleDeleteClick = (id) => {
+    setPatientToDelete(id);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleCancelDelete = () => {
+    setIsDeleteDialogOpen(false);
+    setPatientToDelete(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!patientToDelete) return;
+
+    try {
+      await api.delete(`/patient/${patientToDelete}`);
+      setPatients(patients.filter((p) => p.id !== patientToDelete));
+      setErrorData({ code: null, message: "" });
+    } catch (error) {
+      handleApiError(error, "Error occurred while deleting the patient.");
+    } finally {
+      setIsDeleteDialogOpen(false);
+      setPatientToDelete(null);
     }
   };
 
@@ -144,7 +168,6 @@ export default function PatientList() {
               />
             </div>
 
-            {/* Sélecteur de tri */}
             <div className="sort-container">
               <FormControl fullWidth variant="outlined">
                 <InputLabel id="sort-select-label">Sort by</InputLabel>
@@ -193,7 +216,7 @@ export default function PatientList() {
                       </button>
                       <button
                         className="btn-delete"
-                        onClick={() => handleDelete(patient.id)}
+                        onClick={() => handleDeleteClick(patient.id)}
                       >
                         Delete
                       </button>
@@ -204,8 +227,8 @@ export default function PatientList() {
                 <tr>
                   <td colSpan="6" className="empty-message-cell">
                     <Typography variant="body1" color="textSecondary">
-                      {searchTerm 
-                        ? `No patient found for "${searchTerm}".` 
+                      {searchTerm
+                        ? `No patient found for "${searchTerm}".`
                         : "No patients available."}
                     </Typography>
                   </td>
@@ -213,6 +236,34 @@ export default function PatientList() {
               )}
             </tbody>
           </table>
+
+          <Dialog
+            open={isDeleteDialogOpen}
+            onClose={handleCancelDelete}
+            aria-labelledby="alert-dialog-title"
+            aria-describedby="alert-dialog-description"
+          >
+            <DialogTitle id="alert-dialog-title">Confirm Deletion</DialogTitle>
+            <DialogContent>
+              <DialogContentText id="alert-dialog-description">
+                Are you sure you want to delete this patient? This action is
+                permanent and cannot be undone.
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleCancelDelete} color="primary">
+                Cancel
+              </Button>
+              <Button
+                onClick={handleConfirmDelete}
+                color="error"
+                variant="contained"
+                autoFocus
+              >
+                Delete
+              </Button>
+            </DialogActions>
+          </Dialog>
         </>
       )}
     </div>

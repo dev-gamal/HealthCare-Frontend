@@ -4,6 +4,13 @@ import MedicalFileForm from "./MedicalFileForm";
 import ErrorDisplay from "../../components/Errors/ErrorDisplay";
 import "./medicalFiles.css";
 
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+
 export default function MedicalFileList() {
   const [medicalFiles, setMedicalFiles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -11,6 +18,9 @@ export default function MedicalFileList() {
 
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [fileToEdit, setFileToEdit] = useState(null);
+
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [fileToDelete, setFileToDelete] = useState(null);
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
@@ -50,15 +60,28 @@ export default function MedicalFileList() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this medical file?")) {
-      try {
-        await api.delete(`/file/${id}`);
-        setMedicalFiles(medicalFiles.filter((file) => file.id !== id));
-        setErrorData({ code: null, message: "" });
-      } catch (error) {
-        handleApiError(error, "Error while deleting the medical file.");
-      }
+  const handleDeleteClick = (id) => {
+    setFileToDelete(id);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleCancelDelete = () => {
+    setIsDeleteDialogOpen(false);
+    setFileToDelete(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!fileToDelete) return;
+
+    try {
+      await api.delete(`/file/${fileToDelete}`);
+      setMedicalFiles(medicalFiles.filter((file) => file.id !== fileToDelete));
+      setErrorData({ code: null, message: "" });
+    } catch (error) {
+      handleApiError(error, "Error while deleting the medical file.");
+    } finally {
+      setIsDeleteDialogOpen(false);
+      setFileToDelete(null);
     }
   };
 
@@ -132,7 +155,7 @@ export default function MedicalFileList() {
                       </button>
                       <button
                         className="btn-delete"
-                        onClick={() => handleDelete(file.id)}
+                        onClick={() => handleDeleteClick(file.id)}
                       >
                         Delete
                       </button>
@@ -148,6 +171,29 @@ export default function MedicalFileList() {
               )}
             </tbody>
           </table>
+
+          <Dialog open={isDeleteDialogOpen} onClose={handleCancelDelete}>
+            <DialogTitle>Confirm Deletion</DialogTitle>
+            <DialogContent>
+              <DialogContentText>
+                Are you sure you want to delete this medical file? This action
+                is permanent and cannot be undone.
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleCancelDelete} color="primary">
+                Cancel
+              </Button>
+              <Button
+                onClick={handleConfirmDelete}
+                color="error"
+                variant="contained"
+                autoFocus
+              >
+                Delete
+              </Button>
+            </DialogActions>
+          </Dialog>
         </>
       )}
     </div>
