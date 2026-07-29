@@ -8,6 +8,10 @@ import TextField from "@mui/material/TextField";
 import InputAdornment from "@mui/material/InputAdornment";
 import SearchIcon from "@mui/icons-material/Search";
 import Typography from "@mui/material/Typography";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
 
 export default function PatientList() {
   const [patients, setPatients] = useState([]);
@@ -18,6 +22,7 @@ export default function PatientList() {
   const [patientToEdit, setPatientToEdit] = useState(null);
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortOrder, setSortOrder] = useState(""); 
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
@@ -32,9 +37,17 @@ export default function PatientList() {
   };
 
   const filteredPatients = patients.filter((patient) => {
-    const fullName =
-      `${patient.lastName || ""} ${patient.firstName || ""}`.toLowerCase();
+    const fullName = `${patient.lastName || ""} ${patient.firstName || ""}`.toLowerCase();
     return fullName.includes(searchTerm.toLowerCase());
+  });
+
+  const sortedAndFilteredPatients = [...filteredPatients].sort((a, b) => {
+    if (sortOrder === "asc") {
+      return (a.lastName || "").localeCompare(b.lastName || "");
+    } else if (sortOrder === "desc") {
+      return (b.lastName || "").localeCompare(a.lastName || "");
+    }
+    return 0;
   });
 
   useEffect(() => {
@@ -113,21 +126,42 @@ export default function PatientList() {
             </button>
           </div>
 
-          <div className="search-container">
-            <TextField
-              fullWidth
-              variant="outlined"
-              placeholder="Search patients by name..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon color="action" />
-                  </InputAdornment>
-                ),
-              }}
-            />
+          <div className="controls-container">
+            <div className="search-container">
+              <TextField
+                fullWidth
+                variant="outlined"
+                placeholder="Search for a patient by name..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon color="action" />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </div>
+
+            {/* Sélecteur de tri */}
+            <div className="sort-container">
+              <FormControl fullWidth variant="outlined">
+                <InputLabel id="sort-select-label">Sort by</InputLabel>
+                <Select
+                  labelId="sort-select-label"
+                  value={sortOrder}
+                  onChange={(e) => setSortOrder(e.target.value)}
+                  label="Sort by"
+                >
+                  <MenuItem value="">
+                    <em>Default</em>
+                  </MenuItem>
+                  <MenuItem value="asc">Name (A → Z)</MenuItem>
+                  <MenuItem value="desc">Name (Z → A)</MenuItem>
+                </Select>
+              </FormControl>
+            </div>
           </div>
 
           <table className="simple-table">
@@ -142,8 +176,8 @@ export default function PatientList() {
               </tr>
             </thead>
             <tbody>
-              {filteredPatients.length > 0 ? (
-                filteredPatients.map((patient) => (
+              {sortedAndFilteredPatients.length > 0 ? (
+                sortedAndFilteredPatients.map((patient) => (
                   <tr key={patient.id}>
                     <td>{patient.id}</td>
                     <td>{patient.lastName}</td>
@@ -170,8 +204,8 @@ export default function PatientList() {
                 <tr>
                   <td colSpan="6" className="empty-message-cell">
                     <Typography variant="body1" color="textSecondary">
-                      {searchTerm
-                        ? `No patients found for "${searchTerm}".`
+                      {searchTerm 
+                        ? `No patient found for "${searchTerm}".` 
                         : "No patients available."}
                     </Typography>
                   </td>
