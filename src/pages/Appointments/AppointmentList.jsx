@@ -4,6 +4,8 @@ import AppointmentForm from "./AppointmentForm";
 import ErrorDisplay from "../../components/Errors/ErrorDisplay";
 import "./appointments.css";
 
+import { toast } from "react-toastify";
+
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
@@ -24,14 +26,18 @@ export default function AppointmentList() {
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
+    const errorMessage = error.response?.data?.message || defaultMessage;
+
     if (error.response) {
       setErrorData({
         code: error.response.status,
-        message: error.response.data?.message || defaultMessage,
+        message: errorMessage,
       });
     } else {
       setErrorData({ code: 503, message: "Cannot connect to the server." });
     }
+
+    toast.error(errorMessage);
   };
 
   useEffect(() => {
@@ -77,6 +83,8 @@ export default function AppointmentList() {
       await api.delete(`/appointment/${appointmentToDelete}`);
       setAppointments(appointments.filter((a) => a.id !== appointmentToDelete));
       setErrorData({ code: null, message: "" });
+
+      toast.success("Appointment deleted successfully.");
     } catch (error) {
       handleApiError(error, "Error while deleting appointment.");
     } finally {
@@ -100,6 +108,12 @@ export default function AppointmentList() {
   const handleFormSuccess = () => {
     setIsFormVisible(false);
     refreshAppointments();
+
+    if (appointmentToEdit) {
+      toast.success("Appointment updated successfully.");
+    } else {
+      toast.success("Appointment added successfully.");
+    }
   };
 
   if (loading && appointments.length === 0)

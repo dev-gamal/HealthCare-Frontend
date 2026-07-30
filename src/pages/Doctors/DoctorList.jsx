@@ -4,6 +4,8 @@ import DoctorForm from "./DoctorForm";
 import ErrorDisplay from "../../components/Errors/ErrorDisplay";
 import "./doctors.css";
 
+import { toast } from "react-toastify";
+
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
@@ -32,14 +34,18 @@ export default function DoctorList() {
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
+    const errorMessage = error.response?.data?.message || defaultMessage;
+
     if (error.response) {
       setErrorData({
         code: error.response.status,
-        message: error.response.data?.message || defaultMessage,
+        message: errorMessage,
       });
     } else {
       setErrorData({ code: 503, message: "Cannot connect to the server." });
     }
+
+    toast.error(errorMessage);
   };
 
   useEffect(() => {
@@ -49,10 +55,7 @@ export default function DoctorList() {
         setDoctors(response.data.content);
         setErrorData({ code: null, message: "" });
       } catch (error) {
-        handleApiError(
-          error,
-          "Cannot load doctors. Please try again later.",
-        );
+        handleApiError(error, "Cannot load doctors. Please try again later.");
       } finally {
         setLoading(false);
       }
@@ -88,6 +91,8 @@ export default function DoctorList() {
       await api.delete(`/doctor/${doctorToDelete}`);
       setDoctors(doctors.filter((d) => d.id !== doctorToDelete));
       setErrorData({ code: null, message: "" });
+
+      toast.success("Doctor deleted successfully.");
     } catch (error) {
       handleApiError(error, "Error occurred while deleting the doctor.");
     } finally {
@@ -111,6 +116,12 @@ export default function DoctorList() {
   const handleFormSuccess = () => {
     setIsFormVisible(false);
     refreshDoctors();
+
+    if (doctorToEdit) {
+      toast.success("Doctor updated successfully.");
+    } else {
+      toast.success("Doctor added successfully.");
+    }
   };
 
   const uniqueSpecialties = [

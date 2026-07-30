@@ -5,6 +5,8 @@ import PatientForm from "./PatientForm";
 import ErrorDisplay from "../../components/Errors/ErrorDisplay";
 import "./patients.css";
 
+import { toast } from "react-toastify";
+
 import TextField from "@mui/material/TextField";
 import InputAdornment from "@mui/material/InputAdornment";
 import SearchIcon from "@mui/icons-material/Search";
@@ -39,14 +41,18 @@ export default function PatientList() {
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
+    const errorMessage = error.response?.data?.message || defaultMessage;
+
     if (error.response) {
       setErrorData({
         code: error.response.status,
-        message: error.response.data?.message || defaultMessage,
+        message: errorMessage,
       });
     } else {
       setErrorData({ code: 503, message: "Cannot connect to the server." });
     }
+
+    toast.error(errorMessage);
   };
 
   const filteredPatients = patients.filter((patient) => {
@@ -107,6 +113,8 @@ export default function PatientList() {
       await api.delete(`/patient/${patientToDelete}`);
       setPatients(patients.filter((p) => p.id !== patientToDelete));
       setErrorData({ code: null, message: "" });
+
+      toast.success("Patient deleted successfully.");
     } catch (error) {
       handleApiError(error, "Error occurred while deleting the patient.");
     } finally {
@@ -130,6 +138,12 @@ export default function PatientList() {
   const handleFormSuccess = () => {
     setIsFormVisible(false);
     refreshPatients();
+
+    if (patientToEdit) {
+      toast.success("Patient updated successfully.");
+    } else {
+      toast.success("Patient added successfully.");
+    }
   };
 
   if (loading && patients.length === 0) return <p>Loading...</p>;

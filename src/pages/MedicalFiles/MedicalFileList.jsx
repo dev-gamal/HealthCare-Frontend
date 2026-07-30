@@ -4,6 +4,8 @@ import MedicalFileForm from "./MedicalFileForm";
 import ErrorDisplay from "../../components/Errors/ErrorDisplay";
 import "./medicalFiles.css";
 
+import { toast } from "react-toastify";
+
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
@@ -24,14 +26,18 @@ export default function MedicalFileList() {
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
+    const errorMessage = error.response?.data?.message || defaultMessage;
+
     if (error.response) {
       setErrorData({
         code: error.response.status,
-        message: error.response.data?.message || defaultMessage,
+        message: errorMessage,
       });
     } else {
       setErrorData({ code: 503, message: "Cannot connect to the server." });
     }
+
+    toast.error(errorMessage);
   };
 
   useEffect(() => {
@@ -77,6 +83,8 @@ export default function MedicalFileList() {
       await api.delete(`/file/${fileToDelete}`);
       setMedicalFiles(medicalFiles.filter((file) => file.id !== fileToDelete));
       setErrorData({ code: null, message: "" });
+
+      toast.success("Medical file deleted successfully.");
     } catch (error) {
       handleApiError(error, "Error while deleting the medical file.");
     } finally {
@@ -100,6 +108,12 @@ export default function MedicalFileList() {
   const handleFormSuccess = () => {
     setIsFormVisible(false);
     refreshFiles();
+
+    if (fileToEdit) {
+      toast.success("Medical file updated successfully.");
+    } else {
+      toast.success("Medical file added successfully.");
+    }
   };
 
   if (loading && medicalFiles.length === 0)
