@@ -11,6 +11,7 @@ import { AuthProvider } from "./context/AuthProvider";
 import AuthGuard from "./components/Guards/AuthGuard";
 import RoleGuard from "./components/Guards/RoleGuard";
 import Register from "./pages/Register/Register";
+import PatientDetails from "./pages/Patients/PatientDetails";
 
 import "./app.css";
 
@@ -46,6 +47,7 @@ export default function App() {
 
             <Route element={<RoleGuard allowedRoles={["ADMIN", "DOCTOR"]} />}>
               <Route path="/patients" element={<PatientList />} />
+              <Route path="/patients/:id" element={<PatientDetails />} />
               <Route path="/appointments" element={<AppointmentList />} />
               <Route path="/medical-files" element={<MedicalFileList />} />
             </Route>

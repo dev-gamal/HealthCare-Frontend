@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import PatientForm from "./PatientForm";
 import ErrorDisplay from "../../components/Errors/ErrorDisplay";
@@ -33,6 +34,8 @@ export default function PatientList() {
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [patientToDelete, setPatientToDelete] = useState(null);
+
+  const navigate = useNavigate();
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
@@ -208,6 +211,12 @@ export default function PatientList() {
                     <td>{patient.email}</td>
                     <td>{patient.phone}</td>
                     <td>
+                      <button
+                        className="btn-primary"
+                        onClick={() => navigate(`/patients/${patient.id}`)}
+                      >
+                        View
+                      </button>
                       <button
                         className="btn-edit"
                         onClick={() => handleEditClick(patient)}

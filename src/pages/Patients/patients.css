@@ -159,3 +159,8 @@
     text-align: center;
     padding: 20px;
 }
+
+.btn-primary {
+    margin-right: 5px;
+    padding: 6px 10px;
+}
