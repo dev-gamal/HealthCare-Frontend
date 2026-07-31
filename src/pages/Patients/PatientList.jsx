@@ -23,6 +23,9 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
 import Button from "@mui/material/Button";
 
+import CircularProgress from "@mui/material/CircularProgress";
+import Box from "@mui/material/Box";
+
 export default function PatientList() {
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -146,7 +149,13 @@ export default function PatientList() {
     }
   };
 
-  if (loading && patients.length === 0) return <p>Loading...</p>;
+  if (loading && patients.length === 0) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "50vh" }}>
+        <CircularProgress size={60} />
+      </Box>
+    );
+  }
 
   return (
     <div className="crud-container">

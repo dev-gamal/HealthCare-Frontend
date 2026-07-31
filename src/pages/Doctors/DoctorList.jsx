@@ -19,6 +19,8 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
 import Button from "@mui/material/Button";
 
+import CircularProgress from "@mui/material/CircularProgress";
+
 export default function DoctorList() {
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -133,7 +135,13 @@ export default function DoctorList() {
     return doctor.specialty === selectedSpecialty;
   });
 
-  if (loading && doctors.length === 0) return <p>Loading doctors...</p>;
+  if (loading && doctors.length === 0) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "50vh" }}>
+        <CircularProgress size={60} />
+      </Box>
+    );
+  }
 
   return (
     <div className="crud-container">

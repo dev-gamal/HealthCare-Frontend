@@ -1,33 +1,38 @@
 import "./errorDisplay.css";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Box from "@mui/material/Box";
 
-const ErrorDispaly = ({ statusCode, message }) => {
+const ErrorDisplay = ({ statusCode, message }) => {
   if (!statusCode && !message) return null;
 
-  let errorTypeClass = "error-default";
+  let severity = "error";
+  let title = "Erreur";
 
   if (statusCode >= 500) {
-    errorTypeClass = "error-server";
+    severity = "error";
+    title = "Erreur Serveur";
   } else if (statusCode === 401 || statusCode === 403) {
-    errorTypeClass = "error-auth";
+    severity = "warning";
+    title = "Accès refusé";
   } else if (statusCode === 404) {
-    errorTypeClass = "error-not-found";
+    severity = "warning";
+    title = "Ressource introuvable";
   } else if (statusCode === 400) {
-    errorTypeClass = "error-client";
+    severity = "warning";
+    title = "Erreur Client";
   }
 
   return (
-    <div className={`error-display-container ${errorTypeClass}`}>
-      <div className="error-icon">
-        {statusCode >= 500 ? "🔥" : statusCode === 403 ? "⛔" : "⚠️"}
-      </div>
-      <div className="error-contnet">
-        {statusCode && (
-          <span className="error-status">HTTP error {statusCode} </span>
-        )}
-        <span className="error-message">{message}</span>
-      </div>
-    </div>
+    <Box sx={{ width: "100%", mb: 3 }}>
+      <Alert severity={severity} variant="filled">
+        <AlertTitle>{title}</AlertTitle>
+
+        {statusCode && <strong>HTTP {statusCode} : </strong>}
+        {message}
+      </Alert>
+    </Box>
   );
 };
 
-export default ErrorDispaly;
+export default ErrorDisplay;

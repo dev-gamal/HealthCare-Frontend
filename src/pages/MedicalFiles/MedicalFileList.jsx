@@ -13,6 +13,9 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
 import Button from "@mui/material/Button";
 
+import CircularProgress from "@mui/material/CircularProgress";
+import Box from "@mui/material/Box";
+
 export default function MedicalFileList() {
   const [medicalFiles, setMedicalFiles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -116,8 +119,13 @@ export default function MedicalFileList() {
     }
   };
 
-  if (loading && medicalFiles.length === 0)
-    return <p>Loading medical files...</p>;
+  if (loading && medicalFiles.length === 0) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "50vh" }}>
+        <CircularProgress size={60} />
+      </Box>
+    );
+  }
 
   return (
     <div className="crud-container">
