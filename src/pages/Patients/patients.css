@@ -138,12 +138,29 @@
     justify-content: flex-end;
 }
 
+.controls-container {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px;
+    margin-bottom: 24px;
+    align-items: center;
+}
+
 .search-container {
-  margin-top: 8px;
-  margin-bottom: 24px;
+    flex: 2;
+}
+
+.sort-container {
+    flex: 1;
+    min-width: 180px;
 }
 
 .empty-message-cell {
-  text-align: center;
-  padding: 20px;
+    text-align: center;
+    padding: 20px;
+}
+
+.btn-primary {
+    margin-right: 5px;
+    padding: 6px 10px;
 }

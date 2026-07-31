@@ -4,6 +4,15 @@ import AppointmentForm from "./AppointmentForm";
 import ErrorDisplay from "../../components/Errors/ErrorDisplay";
 import "./appointments.css";
 
+import { toast } from "react-toastify";
+
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+
 export default function AppointmentList() {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -12,16 +21,23 @@ export default function AppointmentList() {
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [appointmentToEdit, setAppointmentToEdit] = useState(null);
 
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [appointmentToDelete, setAppointmentToDelete] = useState(null);
+
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
+    const errorMessage = error.response?.data?.message || defaultMessage;
+
     if (error.response) {
       setErrorData({
         code: error.response.status,
-        message: error.response.data?.message || defaultMessage,
+        message: errorMessage,
       });
     } else {
       setErrorData({ code: 503, message: "Cannot connect to the server." });
     }
+
+    toast.error(errorMessage);
   };
 
   useEffect(() => {
@@ -50,15 +66,30 @@ export default function AppointmentList() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm("Cancel and delete this appointment?")) {
-      try {
-        await api.delete(`/appointment/${id}`);
-        setAppointments(appointments.filter((a) => a.id !== id));
-        setErrorData({ code: null, message: "" });
-      } catch (error) {
-        handleApiError(error, "Error while deleting appointment.");
-      }
+  const handleDeleteClick = (id) => {
+    setAppointmentToDelete(id);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleCancelDelete = () => {
+    setIsDeleteDialogOpen(false);
+    setAppointmentToDelete(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!appointmentToDelete) return;
+
+    try {
+      await api.delete(`/appointment/${appointmentToDelete}`);
+      setAppointments(appointments.filter((a) => a.id !== appointmentToDelete));
+      setErrorData({ code: null, message: "" });
+
+      toast.success("Appointment deleted successfully.");
+    } catch (error) {
+      handleApiError(error, "Error while deleting appointment.");
+    } finally {
+      setIsDeleteDialogOpen(false);
+      setAppointmentToDelete(null);
     }
   };
 
@@ -77,6 +108,12 @@ export default function AppointmentList() {
   const handleFormSuccess = () => {
     setIsFormVisible(false);
     refreshAppointments();
+
+    if (appointmentToEdit) {
+      toast.success("Appointment updated successfully.");
+    } else {
+      toast.success("Appointment added successfully.");
+    }
   };
 
   if (loading && appointments.length === 0)
@@ -138,7 +175,7 @@ export default function AppointmentList() {
                       </button>
                       <button
                         className="btn-delete"
-                        onClick={() => handleDelete(appointment.id)}
+                        onClick={() => handleDeleteClick(appointment.id)}
                       >
                         Delete
                       </button>
@@ -154,6 +191,29 @@ export default function AppointmentList() {
               )}
             </tbody>
           </table>
+
+          <Dialog open={isDeleteDialogOpen} onClose={handleCancelDelete}>
+            <DialogTitle>Cancel and Delete</DialogTitle>
+            <DialogContent>
+              <DialogContentText>
+                Are you sure you want to cancel and delete this appointment?
+                This action cannot be undone.
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleCancelDelete} color="primary">
+                Cancel
+              </Button>
+              <Button
+                onClick={handleConfirmDelete}
+                color="error"
+                variant="contained"
+                autoFocus
+              >
+                Delete
+              </Button>
+            </DialogActions>
+          </Dialog>
         </>
       )}
     </div>
