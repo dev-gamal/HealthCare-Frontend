@@ -88,7 +88,7 @@ export default function PatientForm({ patient, onSuccess, onCancel }) {
       <form onSubmit={handleSubmit(onSubmit)} className="simple-form">
         <div className="form-group">
           <label>Username</label>
-          <input {...register("username")} disabled={isEditMode} />
+          <input {...register("username")} />
           <p className="error">{errors.username?.message}</p>
         </div>
 

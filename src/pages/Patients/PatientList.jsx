@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
 import PatientForm from "./PatientForm";
 import ErrorDisplay from "../../components/Errors/ErrorDisplay";
@@ -27,6 +28,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Box from "@mui/material/Box";
 
 export default function PatientList() {
+  const { user } = useAuth();
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorData, setErrorData] = useState({ code: null, message: "" });
@@ -41,6 +43,13 @@ export default function PatientList() {
   const [patientToDelete, setPatientToDelete] = useState(null);
 
   const navigate = useNavigate();
+
+  const getPatientsEndpoint = () => {
+    if (user?.role === "DOCTOR") {
+      return `/patient/doctor/${user.id}?size=100`;
+    }
+    return "/patient?size=100";
+  };
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
@@ -76,7 +85,7 @@ export default function PatientList() {
   useEffect(() => {
     const loadInitialPatients = async () => {
       try {
-        const response = await api.get("/patient?size=100");
+        const response = await api.get(getPatientsEndpoint());
         setPatients(response.data.content);
         setErrorData({ code: null, message: "" });
       } catch (error) {
@@ -87,11 +96,11 @@ export default function PatientList() {
     };
 
     loadInitialPatients();
-  }, []);
+  }, [user]);
 
   const refreshPatients = async () => {
     try {
-      const response = await api.get("/patient?size=100");
+      const response = await api.get(getPatientsEndpoint());
       setPatients(response.data.content);
       setErrorData({ code: null, message: "" });
     } catch (error) {
@@ -151,7 +160,14 @@ export default function PatientList() {
 
   if (loading && patients.length === 0) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "50vh" }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "50vh",
+        }}
+      >
         <CircularProgress size={60} />
       </Box>
     );
@@ -170,10 +186,14 @@ export default function PatientList() {
       ) : (
         <>
           <div className="crud-header">
-            <h2>Patient Management</h2>
-            <button className="btn-primary" onClick={handleAddClick}>
-              + Add Patient
-            </button>
+            <h2>
+              {user?.role === "DOCTOR" ? "My Patients" : "Patient Management"}
+            </h2>
+            {user?.role === "ADMIN" && (
+              <button className="btn-primary" onClick={handleAddClick}>
+                + Add Patient
+              </button>
+            )}
           </div>
 
           <div className="controls-container">
@@ -246,12 +266,14 @@ export default function PatientList() {
                       >
                         Edit
                       </button>
-                      <button
-                        className="btn-delete"
-                        onClick={() => handleDeleteClick(patient.id)}
-                      >
-                        Delete
-                      </button>
+                      {user?.role === "ADMIN" && (
+                        <button
+                          className="btn-delete"
+                          onClick={() => handleDeleteClick(patient.id)}
+                        >
+                          Delete
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))

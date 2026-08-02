@@ -5,6 +5,8 @@ import "./layout.css";
 export default function Layout() {
   const { user, logout } = useAuth();
 
+  const role = user?.role;
+
   return (
     <div className="app-container">
       <aside className="sidebar">
@@ -16,18 +18,31 @@ export default function Layout() {
           <Link to="/dashboard" className="menu-item">
             Dashboard
           </Link>
-          <Link to="/patients" className="menu-item">
-            Patients
-          </Link>
-          <Link to="/doctors" className="menu-item">
-            Doctors
-          </Link>
-          <Link to="/appointments" className="menu-item">
-            Appointments
-          </Link>
-          <Link to="/medical-files" className="menu-item">
-            Medical Files
-          </Link>
+
+          {(role === "ADMIN" || role === "DOCTOR") && (
+            <Link to="/patients" className="menu-item">
+              {role === "DOCTOR" ? "My Patients" : "Patients"}
+            </Link>
+          )}
+
+          {role === "ADMIN" && (
+            <Link to="/doctors" className="menu-item">
+              Doctors
+            </Link>
+          )}
+
+          {(role === "ADMIN" || role === "DOCTOR") && (
+            <Link to="/appointments" className="menu-item">
+              {role === "DOCTOR" ? "My Appointments" : "Appointments"}
+            </Link>
+          )}
+
+          {(role === "ADMIN" || role === "DOCTOR") && (
+            <Link to="/medical-files" className="menu-item">
+              Medical Files
+            </Link>
+          )}
+
           <Link to="/about" className="menu-item">
             About
           </Link>

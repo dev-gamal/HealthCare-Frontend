@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
 import AppointmentForm from "./AppointmentForm";
 import ErrorDisplay from "../../components/Errors/ErrorDisplay";
@@ -17,6 +18,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Box from "@mui/material/Box";
 
 export default function AppointmentList() {
+  const { user } = useAuth();
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorData, setErrorData] = useState({ code: null, message: "" });
@@ -26,6 +28,13 @@ export default function AppointmentList() {
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [appointmentToDelete, setAppointmentToDelete] = useState(null);
+
+  const getAppointmentsEndpoint = () => {
+    if (user?.role === "DOCTOR") {
+      return `/appointment/doctor/${user.id}?size=100`;
+    }
+    return "/appointment?size=100";
+  };
 
   const handleApiError = (error, defaultMessage) => {
     console.error("API Error:", error);
@@ -46,7 +55,7 @@ export default function AppointmentList() {
   useEffect(() => {
     const loadInitialAppointments = async () => {
       try {
-        const response = await api.get("/appointment?size=100");
+        const response = await api.get(getAppointmentsEndpoint());
         setAppointments(response.data.content);
         setErrorData({ code: null, message: "" });
       } catch (error) {
@@ -57,11 +66,11 @@ export default function AppointmentList() {
     };
 
     loadInitialAppointments();
-  }, []);
+  }, [user]);
 
   const refreshAppointments = async () => {
     try {
-      const response = await api.get("/appointment?size=100");
+      const response = await api.get(getAppointmentsEndpoint());
       setAppointments(response.data.content);
       setErrorData({ code: null, message: "" });
     } catch (error) {
@@ -147,7 +156,11 @@ export default function AppointmentList() {
       ) : (
         <>
           <div className="crud-header">
-            <h2>Appointments Management</h2>
+            <h2>
+              {user?.role === "DOCTOR"
+                ? "My Appointments"
+                : "Appointments Management"}
+            </h2>
             <button className="btn-primary" onClick={handleAddClick}>
               + New Appointment
             </button>
@@ -188,12 +201,14 @@ export default function AppointmentList() {
                       >
                         Edit
                       </button>
-                      <button
-                        className="btn-delete"
-                        onClick={() => handleDeleteClick(appointment.id)}
-                      >
-                        Delete
-                      </button>
+                      {user?.role === "ADMIN" && (
+                        <button
+                          className="btn-delete"
+                          onClick={() => handleDeleteClick(appointment.id)}
+                        >
+                          Delete
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))
